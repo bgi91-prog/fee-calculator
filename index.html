@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Fee Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0F0E0C; --ink2: #4A4640; --ink3: #9A948C;
+  --rule: #E5E0D8; --rule2: #F0EBE3; --bg: #FAF8F4; --white: #FFFFFF;
+  --green: #1B5E3B; --green-light: #EAF3EE; --green-mid: #2D7A52;
+  --amber: #C47B2B; --amber-light: #FDF3E7;
+  --red: #B83232; --red-light: #FDEAEA;
+}
+body { font-family:'Epilogue',sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; padding:48px 32px 80px; -webkit-font-smoothing:antialiased; }
+.page { max-width:920px; margin:0 auto; }
+
+/* HEADER */
+.header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:40px; padding-bottom:28px; border-bottom:2.5px solid var(--ink); gap:24px; }
+.eyebrow { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3); margin-bottom:10px; }
+.page-title { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; line-height:1; letter-spacing:-.02em; }
+.page-title span { color:var(--green); }
+.header-right { display:flex; flex-direction:column; gap:12px; align-items:flex-end; justify-content:flex-end; padding-bottom:4px; }
+.field-row { display:flex; align-items:center; gap:10px; }
+.field-row label { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink3); white-space:nowrap; }
+input.hdr-input { font-family:'Syne',sans-serif; font-size:.95rem; font-weight:600; border:none; border-bottom:1.5px solid var(--rule); background:transparent; color:var(--ink); outline:none; padding:4px 2px; transition:border-color .2s; }
+input.hdr-input:focus { border-bottom-color:var(--green); }
+input.hdr-input::placeholder { color:var(--rule); }
+#projectName { min-width:220px; }
+#projectWeeks { width:55px; text-align:center; }
+.unit { font-size:.82rem; color:var(--ink3); }
+
+/* SECTION */
+.section { margin-bottom:32px; }
+.section-label { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--ink3); margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+.section-label::after { content:''; flex:1; height:1px; background:var(--rule); }
+
+/* TABLE */
+.table-wrap { background:var(--white); border:1.5px solid var(--rule); border-radius:10px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+thead { background:var(--ink); }
+thead th { font-family:'Syne',sans-serif; font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.45); padding:11px 13px; text-align:right; white-space:nowrap; }
+thead th:first-child { text-align:left; }
+tbody tr { border-bottom:1px solid var(--rule2); transition:background .15s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:var(--bg); }
+tbody td { padding:0; vertical-align:middle; }
+.tdi { padding:10px 13px; display:flex; align-items:center; justify-content:flex-end; min-height:50px; }
+.tdi.left { justify-content:flex-start; }
+
+.pos-label { display:flex; align-items:center; gap:9px; }
+.pos-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.pos-select { font-family:'Syne',sans-serif; font-size:.82rem; font-weight:700; border:none; background:transparent; color:var(--ink); outline:none; cursor:pointer; appearance:none; -webkit-appearance:none; padding:0; }
+
+input.ci { font-family:'Epilogue',sans-serif; font-size:.87rem; font-weight:500; text-align:right; border:1px solid transparent; border-radius:5px; background:transparent; color:var(--ink); outline:none; padding:5px 8px; width:90px; transition:background .15s,border-color .15s; }
+input.ci:focus { background:var(--green-light); border-color:var(--green); }
+input.ci::placeholder { color:var(--rule); }
+
+.cv { font-family:'Epilogue',sans-serif; font-size:.87rem; font-weight:600; color:var(--ink); }
+.cf { font-family:'Syne',sans-serif; font-size:.87rem; font-weight:700; color:var(--green); }
+
+.btn-del { background:none; border:none; cursor:pointer; color:var(--rule); font-size:17px; padding:4px 8px; border-radius:4px; transition:color .15s,background .15s; line-height:1; }
+.btn-del:hover { color:var(--red); background:var(--red-light); }
+
+.btn-add { display:flex; align-items:center; gap:8px; margin-top:10px; background:none; border:1.5px dashed var(--rule); border-radius:8px; padding:9px 16px; font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); cursor:pointer; width:100%; transition:border-color .2s,color .2s,background .2s; }
+.btn-add:hover { border-color:var(--green); color:var(--green); background:var(--green-light); }
+
+/* SOFTWARE */
+.sw-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.sw-card { background:var(--white); border:1.5px solid var(--rule); border-radius:10px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; transition:border-color .2s,background .2s; }
+.sw-card.on { border-color:var(--amber); background:var(--amber-light); }
+.sw-top { display:flex; justify-content:space-between; align-items:baseline; }
+.sw-name { font-family:'Syne',sans-serif; font-size:.82rem; font-weight:700; }
+.sw-rate { font-size:.72rem; color:var(--ink3); font-style:italic; }
+.sw-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.sw-qty-wrap { display:flex; align-items:center; gap:7px; font-size:.75rem; color:var(--ink3); }
+input.sq { font-family:'Epilogue',sans-serif; font-size:.87rem; font-weight:500; border:1px solid var(--rule); border-radius:5px; background:var(--bg); color:var(--ink); outline:none; padding:4px 7px; width:50px; text-align:center; transition:border-color .15s; }
+input.sq:focus { border-color:var(--amber); }
+.sw-cost { font-family:'Syne',sans-serif; font-size:.88rem; font-weight:700; color:var(--amber); }
+.tog-wrap { display:flex; align-items:center; gap:7px; }
+.tog-lbl { font-size:.75rem; color:var(--ink3); }
+.toggle { position:relative; width:36px; height:20px; cursor:pointer; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.tslide { position:absolute; inset:0; background:var(--rule); border-radius:20px; transition:background .2s; }
+.tslide::before { content:''; position:absolute; width:14px; height:14px; left:3px; top:3px; background:white; border-radius:50%; transition:transform .2s; }
+.toggle input:checked + .tslide { background:var(--amber); }
+.toggle input:checked + .tslide::before { transform:translateX(16px); }
+
+/* SUMMARY */
+.summary { background:var(--ink); border-radius:12px; padding:32px 36px; color:white; }
+.sum-title { font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.3); margin-bottom:24px; }
+.sum-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-bottom:26px; }
+.sum-lbl { font-family:'Epilogue',sans-serif; font-size:.73rem; color:rgba(255,255,255,.38); margin-bottom:5px; font-weight:300; }
+.sum-val { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:700; letter-spacing:-.02em; }
+.c-white { color:white; } .c-green { color:#5EC98A; } .c-amber { color:#F0A94A; } .c-red { color:#E06060; }
+.divider { height:1px; background:rgba(255,255,255,.1); margin-bottom:24px; }
+.bar-row { margin-top:10px; }
+.bar-meta { display:flex; justify-content:space-between; font-size:.73rem; color:rgba(255,255,255,.3); margin-bottom:6px; }
+.bar-track { height:6px; background:rgba(255,255,255,.1); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:6px; transition:width .4s ease,background .3s; }
+
+/* ACTIONS */
+.actions { display:flex; justify-content:flex-end; gap:12px; margin-top:8px; }
+.btn-print { display:flex; align-items:center; gap:8px; background:var(--green); color:white; border:none; border-radius:8px; padding:12px 22px; font-family:'Syne',sans-serif; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:background .2s; }
+.btn-print:hover { background:var(--green-mid); }
+
+/* Dot colors */
+.d-modeler { background:#5EC98A; } .d-jobcapt { background:#4A9ED8; }
+.d-pm { background:#F0A94A; } .d-architect { background:#C47BE0; } .d-custom { background:#E06060; }
+
+@keyframes fi { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+.fi { animation:fi .3s ease forwards; }
+
+@media print {
+  body { background:white; padding:20px; }
+  .btn-add,.btn-del,.actions { display:none!important; }
+  .summary { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="eyebrow">Architecture Studio</div>
+      <div class="page-title">Fee<br><span>Calculator</span></div>
+    </div>
+    <div class="header-right">
+      <div class="field-row">
+        <label for="projectName">Project</label>
+        <input class="hdr-input" type="text" id="projectName" placeholder="Untitled Project" oninput="recalc()">
+      </div>
+      <div class="field-row">
+        <label for="projectWeeks">Duration</label>
+        <input class="hdr-input" type="number" id="projectWeeks" value="12" min="1" oninput="recalc()">
+        <span class="unit">weeks</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- POSITIONS -->
+  <div class="section">
+    <div class="section-label">Team &amp; Hourly Rates</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left;width:155px">Position</th>
+            <th>Cost Rate<br><small style="opacity:.5;font-weight:400">$/hr</small></th>
+            <th>Bill Rate<br><small style="opacity:.5;font-weight:400">$/hr</small></th>
+            <th>Hrs/Wk</th>
+            <th>Total Hrs</th>
+            <th>Cost Total</th>
+            <th>Billable Total</th>
+            <th style="width:36px"></th>
+          </tr>
+        </thead>
+        <tbody id="posBody"></tbody>
+      </table>
+    </div>
+    <button class="btn-add" onclick="addRow()"><span style="font-size:15px">+</span> Add Position</button>
+  </div>
+
+  <!-- SOFTWARE -->
+  <div class="section">
+    <div class="section-label">Software Subscriptions</div>
+    <div class="sw-grid">
+      <div class="sw-card" id="scard0">
+        <div class="sw-top"><span class="sw-name">Autodesk Suite</span><span class="sw-rate">$460 / mo</span></div>
+        <div class="sw-row">
+          <div class="tog-wrap">
+            <label class="toggle"><input type="checkbox" id="son0" onchange="recalc()"><span class="tslide"></span></label>
+            <span class="tog-lbl">Include</span>
+          </div>
+          <div class="sw-qty-wrap">Seats <input type="number" class="sq" id="sqty0" value="1" min="1" oninput="recalc()"></div>
+        </div>
+        <div class="sw-cost" id="scost0">—</div>
+      </div>
+      <div class="sw-card" id="scard1">
+        <div class="sw-top"><span class="sw-name">Bluebeam</span><span class="sw-rate">$25 / mo</span></div>
+        <div class="sw-row">
+          <div class="tog-wrap">
+            <label class="toggle"><input type="checkbox" id="son1" onchange="recalc()"><span class="tslide"></span></label>
+            <span class="tog-lbl">Include</span>
+          </div>
+          <div class="sw-qty-wrap">Seats <input type="number" class="sq" id="sqty1" value="1" min="1" oninput="recalc()"></div>
+        </div>
+        <div class="sw-cost" id="scost1">—</div>
+      </div>
+      <div class="sw-card" id="scard2">
+        <div class="sw-top"><span class="sw-name">BIM 360</span><span class="sw-rate">$125 / mo</span></div>
+        <div class="sw-row">
+          <div class="tog-wrap">
+            <label class="toggle"><input type="checkbox" id="son2" onchange="recalc()"><span class="tslide"></span></label>
+            <span class="tog-lbl">Include</span>
+          </div>
+          <div class="sw-qty-wrap">Seats <input type="number" class="sq" id="sqty2" value="1" min="1" oninput="recalc()"></div>
+        </div>
+        <div class="sw-cost" id="scost2">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="section">
+    <div class="section-label">Project Summary</div>
+    <div class="summary">
+      <div class="sum-title">Financial Overview</div>
+      <div class="sum-grid">
+        <div><div class="sum-lbl">Total Billable Fee</div><div class="sum-val c-green" id="sBill">$0</div></div>
+        <div><div class="sum-lbl">Total Labor Cost</div><div class="sum-val c-white" id="sCost">$0</div></div>
+        <div><div class="sum-lbl">Total Software Cost</div><div class="sum-val c-amber" id="sSw">$0</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="sum-grid">
+        <div><div class="sum-lbl">Blended Bill Rate</div><div class="sum-val c-white" id="sBlend">—</div></div>
+        <div><div class="sum-lbl">Project Margin ($)</div><div class="sum-val c-green" id="sMarginUSD">$0</div></div>
+        <div><div class="sum-lbl">Project Margin (%)</div><div class="sum-val c-green" id="sMarginPct">0%</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>Margin</span><span id="barLbl">0%</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%;background:#5EC98A"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-print" onclick="window.print()">⎙ &nbsp;Print / Export PDF</button>
+  </div>
+
+</div>
+<script>
+const POSITIONS = [
+  {key:'modeler',   label:'Modeler',     dot:'d-modeler',   cost:45,  bill:90 },
+  {key:'jobcapt',   label:'Job Captain', dot:'d-jobcapt',   cost:65,  bill:120},
+  {key:'pm',        label:'PM',          dot:'d-pm',        cost:85,  bill:150},
+  {key:'architect', label:'Architect',   dot:'d-architect', cost:100, bill:185},
+  {key:'custom',    label:'Custom',      dot:'d-custom',    cost:0,   bill:0  },
+];
+const SW_MO = [460, 25, 125];
+let rows = [], rc = 0;
+
+function $id(id){ return document.getElementById(id); }
+function fmt(n){ return '$'+Math.round(n).toLocaleString('en-US'); }
+function fmtHr(n){ return '$'+n.toFixed(0)+'/hr'; }
+
+function addRow(key){
+  const p = POSITIONS.find(x=>x.key===key)||POSITIONS[0];
+  const id = ++rc;
+  rows.push({id, key:p.key, cost:p.cost, bill:p.bill, hrs:40});
+  render(); recalc();
+}
+
+function delRow(id){
+  rows = rows.filter(r=>r.id!==id);
+  render(); recalc();
+}
+
+function render(){
+  const body = $id('posBody');
+  body.innerHTML = '';
+  rows.forEach(row=>{
+    const p = POSITIONS.find(x=>x.key===row.key)||POSITIONS[0];
+    const tr = document.createElement('tr');
+    tr.className='fi'; tr.dataset.id=row.id;
+    tr.innerHTML=`
+      <td><div class="tdi left"><div class="pos-label">
+        <div class="pos-dot ${p.dot}"></div>
+        <select class="pos-select" onchange="chgPos(${row.id},this.value)">
+          ${POSITIONS.map(x=>`<option value="${x.key}"${x.key===row.key?' selected':''}>${x.label}</option>`).join('')}
+        </select>
+      </div></div></td>
+      <td><div class="tdi"><input class="ci" type="number" min="0" value="${row.cost}" placeholder="0" oninput="chgVal(${row.id},'cost',this.value)"></div></td>
+      <td><div class="tdi"><input class="ci" type="number" min="0" value="${row.bill}" placeholder="0" oninput="chgVal(${row.id},'bill',this.value)"></div></td>
+      <td><div class="tdi"><input class="ci" type="number" min="0" value="${row.hrs}" placeholder="0" oninput="chgVal(${row.id},'hrs',this.value)" style="width:70px"></div></td>
+      <td><div class="tdi"><span class="cv" id="rth${row.id}">—</span></div></td>
+      <td><div class="tdi"><span class="cv" id="rcf${row.id}">—</span></div></td>
+      <td><div class="tdi"><span class="cf" id="rbf${row.id}">—</span></div></td>
+      <td><div class="tdi" style="justify-content:center"><button class="btn-del" onclick="delRow(${row.id})">×</button></div></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function chgPos(id, key){
+  const row = rows.find(r=>r.id===id); if(!row) return;
+  const p = POSITIONS.find(x=>x.key===key);
+  row.key=key;
+  if(p && p.cost>0){row.cost=p.cost; row.bill=p.bill;}
+  render(); recalc();
+}
+
+function chgVal(id, field, val){
+  const row=rows.find(r=>r.id===id);
+  if(row){row[field]=parseFloat(val)||0; recalc();}
+}
+
+function recalc(){
+  const weeks = parseFloat($id('projectWeeks').value)||0;
+  const months = weeks/4.333;
+  let totHrs=0, totCost=0, totBill=0;
+
+  rows.forEach(row=>{
+    const th = row.hrs*weeks;
+    const cf = row.cost*th;
+    const bf = row.bill*th;
+    totHrs+=th; totCost+=cf; totBill+=bf;
+    const thEl=$id('rth'+row.id), cfEl=$id('rcf'+row.id), bfEl=$id('rbf'+row.id);
+    if(thEl) thEl.textContent=th.toLocaleString();
+    if(cfEl) cfEl.textContent=fmt(cf);
+    if(bfEl) bfEl.textContent=fmt(bf);
+  });
+
+  let swTot=0;
+  SW_MO.forEach((rate,i)=>{
+    const on=$id('son'+i).checked;
+    const qty=parseFloat($id('sqty'+i).value)||0;
+    const c=on?rate*qty*months:0;
+    swTot+=c;
+    $id('scost'+i).textContent=on?fmt(c):'—';
+    $id('scard'+i).classList.toggle('on',on);
+  });
+
+  const blended = totHrs>0 ? totBill/totHrs : 0;
+  const totalCostAll = totCost+swTot;
+  const margin = totBill-totalCostAll;
+  const marginPct = totBill>0 ? (margin/totBill)*100 : 0;
+
+  $id('sBill').textContent=fmt(totBill);
+  $id('sCost').textContent=fmt(totalCostAll);
+  $id('sSw').textContent=fmt(swTot);
+  $id('sBlend').textContent=totHrs>0?fmtHr(blended):'—';
+  $id('sMarginUSD').textContent=fmt(margin);
+  $id('sMarginPct').textContent=marginPct.toFixed(1)+'%';
+  $id('barLbl').textContent=marginPct.toFixed(1)+'%';
+
+  const clr = margin<0?'c-red':(marginPct<15?'c-amber':'c-green');
+  const barClr = margin<0?'#E06060':(marginPct<15?'#F0A94A':'#5EC98A');
+  ['sMarginUSD','sMarginPct'].forEach(id=>{
+    $id(id).className='sum-val '+clr;
+  });
+  const bar=$id('barFill');
+  bar.style.width=Math.min(Math.max(marginPct,0),100)+'%';
+  bar.style.background=barClr;
+}
+
+// Default rows
+addRow('architect');
+addRow('pm');
+addRow('modeler');
+</script>
+</body>
+</html>
